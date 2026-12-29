@@ -1,0 +1,28 @@
+{
+  "gcp": {
+    "project_id": "comicbookapp-480101",
+    "location": "us-central1"
+  },
+  "models": {
+    "vision_model": "gemini-2.5-flash",
+    "text_model": "gemini-2.5-flash",
+    "image_model": "gemini-2.5-flash-image",
+    "image_fallback_model": "imagen-3.0-generate-002"
+  },
+  "defaults": {
+    "art_style": "modern DC graphic novel style (Dan Mora World's Finest / char_nivedita.png), crisp clean ink linework without crosshatching or woodcut texture, smooth vibrant cel-shading with painterly atmospheric gradients, cinematic lighting",
+    "style_reference_image": "data/world/style_reference.jpg",
+    "aspect_ratio": "3:4"
+  },
+  "paths": {
+    "data_dir": "data",
+    "characters_graph": "data/characters/graph.json",
+    "characters_references": "data/characters/references",
+    "characters_images": "data/characters/images",
+    "world_graph": "data/world/graph.json",
+    "world_images": "data/world/images",
+    "scenes_dir": "data/scenes",
+    "panels_dir": "data/panels",
+    "whiteboard_dir": "data/whiteboard"
+  }
+}

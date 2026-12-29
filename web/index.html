@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ComicBookApp — Studio</title>
+  <style>
+    :root {
+      --bg: #0d1016;
+      --card: #161b24;
+      --border: #2a3140;
+      --accent: #f59e0b;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; background: var(--bg); color: var(--text); }
+    header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    header h1 { margin: 0; font-size: 18px; color: var(--accent); }
+    .stats { display: flex; gap: 14px; font-size: 12px; color: var(--muted); }
+    .badge { padding: 3px 8px; border-radius: 999px; background: #222834; border: 1px solid var(--border); }
+    .badge.ok { border-color: #10b981; color: #34d399; }
+    nav { display: flex; gap: 8px; padding: 12px 24px; border-bottom: 1px solid var(--border); background: #12161f; }
+    nav button { background: #1f2532; color: var(--text); border: 1px solid var(--border); border-radius: 8px; padding: 8px 14px; cursor: pointer; font-size: 13px; }
+    nav button.active { background: var(--accent); color: #111; font-weight: 700; border-color: var(--accent); }
+    main { max-width: 1120px; margin: 24px auto; padding: 0 20px; }
+    .tab { display: none; }
+    .tab.active { display: block; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 16px; margin-top: 16px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 16px; }
+    .card img { width: 100%; height: 220px; object-fit: cover; border-radius: 6px; margin-top: 10px; background: #0b0d12; }
+    label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 4px; }
+    input, textarea, select {
+      width: 100%; padding: 8px 10px; border-radius: 6px; border: 1px solid var(--border);
+      background: #0f131a; color: var(--text); font-size: 13px;
+    }
+    button.primary {
+      margin-top: 12px; background: var(--accent); color: #111; border: none; border-radius: 6px;
+      padding: 8px 14px; font-weight: 700; cursor: pointer;
+    }
+    .status-msg { margin-top: 10px; font-size: 12px; color: #34d399; }
+    .error-msg { margin-top: 10px; font-size: 12px; color: #f87171; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>ComicBookApp Studio</h1>
+    <div class="stats">
+      <span id="keyBadge" class="badge">Checking API Key...</span>
+      <span id="countsBadge" class="badge">Loading...</span>
+      <a href="/whiteboard" target="_blank" style="color:var(--accent);font-size:13px;text-decoration:none;font-weight:700;">Open Whiteboard &rarr;</a>
+    </div>
+  </header>
+
+  <nav>
+    <button class="active" onclick="showTab('setup', this)">1. Setup</button>
+    <button onclick="showTab('characters', this)">2. Characters (Agent 1)</button>
+    <button onclick="showTab('world', this)">3. World (Agent 2)</button>
+    <button onclick="showTab('scenes', this)">4. Scenes &amp; Panels (Agents 3–4)</button>
+  </nav>
+
+  <main>
+    <section id="setup" class="tab active">
+      <div class="card" style="max-width:520px;">
+        <h2 style="margin-top:0;">Gemini API Key Setup</h2>
+        <p style="font-size:13px;color:var(--muted);">Stored locally in <code>.env</code> and never committed to Git.</p>
+        <label>GEMINI_API_KEY</label>
+        <input id="apiKeyInput" type="password" placeholder="Paste your Google AI Studio key..." />
+        <button class="primary" onclick="saveKey()">Save API Key</button>
+        <div id="keyMsg"></div>
+      </div>
+    </section>
+
+    <section id="characters" class="tab">
+      <div class="card">
+        <h2 style="margin-top:0;">Add / Update Character</h2>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div>
+            <label>Character ID (e.g. char_aria)</label>
+            <input id="cId" placeholder="char_aria" />
+          </div>
+          <div>
+            <label>Name</label>
+            <input id="cName" placeholder="Aria" />
+          </div>
+        </div>
+        <label>Personality &amp; Appearance</label>
+        <textarea id="cDesc" rows="2" placeholder="Traits, hair, face, height..."></textarea>
+        <label>Reference Image (optional)</label>
+        <input id="cRef" type="file" accept="image/*" />
+        <button class="primary" onclick="saveCharacter()">Save Character</button>
+        <div id="charMsg"></div>
+      </div>
+      <div id="charGrid" class="grid"></div>
+    </section>
+
+    <section id="world" class="tab">
+      <div class="card">
+        <h2 style="margin-top:0;">Add / Update World Location or Rule</h2>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:12px;">
+          <div><label>ID</label><input id="wId" placeholder="loc_forest" /></div>
+          <div><label>Type</label><select id="wType"><option value="location">Location</option><option value="rule">Magic/Rule</option><option value="mood">Mood</option></select></div>
+          <div><label>Label</label><input id="wLabel" placeholder="Enchanted Forest" /></div>
+        </div>
+        <label>Description</label>
+        <textarea id="wDesc" rows="2"></textarea>
+        <button class="primary" onclick="saveWorld()">Save World Node</button>
+        <div id="worldMsg"></div>
+      </div>
+      <div id="worldGrid" class="grid"></div>
+    </section>
+
+    <section id="scenes" class="tab">
+      <div class="card">
+        <h2 style="margin-top:0;">Scenes &amp; Whiteboard</h2>
+        <p style="font-size:13px;color:var(--muted);">Scene JSONs live in <code>data/scenes/</code>. Click Rebuild Whiteboard after rendering panels.</p>
+        <button class="primary" onclick="rebuildWhiteboard()">Rebuild HTML5 Whiteboard</button>
+        <div id="sceneMsg"></div>
+      </div>
+      <div id="sceneGrid" class="grid"></div>
+    </section>
+  </main>
+
+  <script>
+    function showTab(id, btn) {
+      document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+      document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+      btn.classList.add("active");
+    }
+
+    async function refreshAll() {
+      const st = await (await fetch("/api/status")).json();
+      const kb = document.getElementById("keyBadge");
+      kb.textContent = st.has_api_key ? "API Key Configured" : "No API Key";
+      kb.className = st.has_api_key ? "badge ok" : "badge";
+      document.getElementById("countsBadge").textContent =
+        `${st.characters} Chars · ${st.world_nodes} World · ${st.scenes} Scenes · ${st.panels} Panels`;
+
+      const chars = await (await fetch("/api/characters")).json();
+      const cg = document.getElementById("charGrid");
+      cg.innerHTML = "";
+      Object.values(chars.nodes || {}).filter(n => n.type === "character").forEach(c => {
+        const img = (c.image_paths || []).find(p => p.includes("images/")) || (c.image_paths || [])[0];
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `<strong>${c.label}</strong> <small style="color:var(--muted)">(${c.id})</small>
+          <p style="font-size:12px;color:var(--muted)">${c.attributes?.title || c.attributes?.personality || ""}</p>
+          ${img ? `<img src="/${img}" alt="${c.label}" />` : ""}`;
+        cg.appendChild(card);
+      });
+
+      const world = await (await fetch("/api/world")).json();
+      const wg = document.getElementById("worldGrid");
+      wg.innerHTML = "";
+      Object.values(world.nodes || {}).forEach(w => {
+        const img = (w.image_paths || [])[0];
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `<strong>${w.label}</strong> <small style="color:var(--muted)">(${w.type})</small>
+          ${img ? `<img src="/${img}" alt="${w.label}" />` : ""}`;
+        wg.appendChild(card);
+      });
+
+      const scenes = await (await fetch("/api/scenes")).json();
+      const sg = document.getElementById("sceneGrid");
+      sg.innerHTML = "";
+      (scenes.scenes || []).forEach(s => {
+        const firstImg = (s.panels || []).find(p => p.rendered_image_path)?.rendered_image_path;
+        const card = document.createElement("div");
+        card.className = "card";
+        card.innerHTML = `<strong>${s.title}</strong>
+          <p style="font-size:12px;color:var(--muted)">${s.panels.length} panels · ${s.emotional_setting}</p>
+          ${firstImg ? `<img src="/${firstImg}" alt="${s.title}" />` : ""}`;
+        sg.appendChild(card);
+      });
+    }
+
+    async function saveKey() {
+      const api_key = document.getElementById("apiKeyInput").value;
+      const res = await fetch("/api/config/key", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ api_key })
+      });
+      document.getElementById("keyMsg").innerHTML = res.ok
+        ? `<div class="status-msg">Saved to .env!</div>`
+        : `<div class="error-msg">Failed to save key.</div>`;
+      refreshAll();
+    }
+
+    async function saveCharacter() {
+      const id = document.getElementById("cId").value.trim();
+      const name = document.getElementById("cName").value.trim();
+      const desc = document.getElementById("cDesc").value.trim();
+      if (!id || !name) return;
+      await fetch("/api/characters", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, name, attributes: { personality: desc } })
+      });
+      const fileInput = document.getElementById("cRef");
+      if (fileInput.files.length > 0) {
+        const file = fileInput.files[0];
+        const b64 = await new Promise((resolve) => {
+          const r = new FileReader();
+          r.onload = () => resolve(r.result);
+          r.readAsDataURL(file);
+        });
+        await fetch("/api/characters/upload", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ char_id: id, filename: file.name, data_base64: b64 })
+        });
+      }
+      document.getElementById("charMsg").innerHTML = `<div class="status-msg">Saved ${name}!</div>`;
+      refreshAll();
+    }
+
+    async function saveWorld() {
+      const id = document.getElementById("wId").value.trim();
+      const type = document.getElementById("wType").value;
+      const label = document.getElementById("wLabel").value.trim();
+      const desc = document.getElementById("wDesc").value.trim();
+      if (!id || !label) return;
+      await fetch("/api/world", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, type, label, attributes: { description: desc } })
+      });
+      document.getElementById("worldMsg").innerHTML = `<div class="status-msg">Saved ${label}!</div>`;
+      refreshAll();
+    }
+
+    async function rebuildWhiteboard() {
+      const res = await (await fetch("/api/whiteboard/build", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: "{}"
+      })).json();
+      document.getElementById("sceneMsg").innerHTML = `<div class="status-msg">Whiteboard rebuilt (${res.pages} pages)!</div>`;
+    }
+
+    refreshAll();
+  </script>
+</body>
+</html>

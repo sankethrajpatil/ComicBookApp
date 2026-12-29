@@ -1,0 +1,22 @@
+[project]
+name = "comic-book-app"
+version = "0.1.0"
+description = "JSON-first multi-agent Comic Book creation system for Antigravity using Google GenAI SDK (Vertex AI)"
+requires-python = ">=3.11"
+dependencies = [
+    "google-genai>=1.0.0",
+    "pillow>=10.0.0",
+    "pydantic>=2.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+]
+
+[tool.setuptools.packages.find]
+include = ["agents*", "shared*", "web*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
