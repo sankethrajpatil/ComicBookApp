@@ -1,0 +1,34 @@
+{
+  "domain": "characters",
+  "updated_at": "2026-12-29T00:00:00+00:00",
+  "nodes": {
+    "char_kai": {
+      "id": "char_kai",
+      "type": "character",
+      "label": "Kai Mercer",
+      "attributes": {
+        "role": "protagonist",
+        "hair": "messy dark-brown",
+        "personality": "curious indie filmmaker"
+      },
+      "image_paths": []
+    },
+    "outfit_kai_studio": {
+      "id": "outfit_kai_studio",
+      "type": "outfit",
+      "label": "Director Jacket",
+      "attributes": {
+        "clothing": "olive field jacket over white tee, dark jeans"
+      },
+      "image_paths": []
+    }
+  },
+  "edges": [
+    {
+      "source": "char_kai",
+      "target": "outfit_kai_studio",
+      "relation": "WEARS",
+      "metadata": { "is_default": true, "context": "everyday" }
+    }
+  ]
+}

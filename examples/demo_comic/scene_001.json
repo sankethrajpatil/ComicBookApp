@@ -1,0 +1,30 @@
+{
+  "scene_id": "demo_scene_01",
+  "title": "Demo: Rooftop Signal",
+  "world_location_ids": ["loc_rooftop"],
+  "character_journey": "Kai discovers a glowing signal above the city.",
+  "emotional_setting": "hopeful, mysterious",
+  "recommended_layout": "grid-2x2",
+  "panels": [
+    {
+      "panel_number": 1,
+      "camera_angle": "wide establishing shot",
+      "visual_description": "Golden sunset over a modern city rooftop.",
+      "emotional_tone": "hopeful",
+      "characters_present": [{"character_id": "char_kai", "outfit_id": "outfit_kai_studio"}],
+      "dialogue": [{"speaker_name": "Kai", "type": "caption", "text": "Every story starts with a single frame."}],
+      "aspect_ratio": "3:4",
+      "rendered_image_path": "examples/demo_comic/panels/p01.png"
+    },
+    {
+      "panel_number": 2,
+      "camera_angle": "close-up",
+      "visual_description": "Kai spots a glowing amber beacon in the sky.",
+      "emotional_tone": "tense",
+      "characters_present": [{"character_id": "char_kai", "outfit_id": "outfit_kai_studio"}],
+      "dialogue": [{"speaker_name": "Kai", "type": "speech", "text": "Did you see that?!" }],
+      "aspect_ratio": "3:4",
+      "rendered_image_path": "examples/demo_comic/panels/p02.png"
+    }
+  ]
+}
